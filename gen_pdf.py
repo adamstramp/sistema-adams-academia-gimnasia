@@ -101,14 +101,14 @@ hd = ["#", "Fecha", "Forma de pago", "Monto", "Saldo rest."]
 draw_row(hd, w3, ["l","l","l","r","r"], [bold(16)]*5, [WHITE]*5, bg=RED, h=40)
 rows = [
  ("-", "Ya pagado",            "Transferencia",   "$32,000.00", "$71,000.00", GREEN),
- ("1", "Domingo 14 jun 2026",  "Efectivo",        "$18,000.00", "$53,000.00", DARK),
- ("2", "Lunes 22 jun 2026",    "Transferencia",   "$10,000.00", "$43,000.00", DARK),
- ("3", "5-10 julio 2026",      "Mensualidad 1/6", "$7,166.67",  "$35,833.33", DARK),
- ("4", "5-10 agosto 2026",     "Mensualidad 2/6", "$7,166.67",  "$28,666.66", DARK),
- ("5", "5-10 septiembre 2026", "Mensualidad 3/6", "$7,166.67",  "$21,499.99", DARK),
- ("6", "5-10 octubre 2026",    "Mensualidad 4/6", "$7,166.67",  "$14,333.32", DARK),
- ("7", "5-10 noviembre 2026",  "Mensualidad 5/6", "$7,166.67",  "$7,166.65",  DARK),
- ("8", "5-10 diciembre 2026",  "Mensualidad 6/6", "$7,166.65",  "$0.00",      DARK),
+ ("1", "Domingo 14 jun 2026",  "Efectivo",        "$19,000.00", "$52,000.00", DARK),
+ ("2", "Lunes 22 jun 2026",    "Transferencia",   "$10,000.00", "$42,000.00", DARK),
+ ("3", "5-10 julio 2026",      "Mensualidad 1/6", "$7,000.00",  "$35,000.00", DARK),
+ ("4", "5-10 agosto 2026",     "Mensualidad 2/6", "$7,000.00",  "$28,000.00", DARK),
+ ("5", "5-10 septiembre 2026", "Mensualidad 3/6", "$7,000.00",  "$21,000.00", DARK),
+ ("6", "5-10 octubre 2026",    "Mensualidad 4/6", "$7,000.00",  "$14,000.00", DARK),
+ ("7", "5-10 noviembre 2026",  "Mensualidad 5/6", "$7,000.00",  "$7,000.00",  DARK),
+ ("8", "5-10 diciembre 2026",  "Mensualidad 6/6", "$7,000.00",  "$0.00",      DARK),
 ]
 for n, fecha, forma, monto, saldo, col in rows:
     draw_row([n, fecha, forma, monto, saldo], w3, ["l","l","l","r","r"],
@@ -128,14 +128,14 @@ def box(lines, h):
 
 box([
     ("Saldo a financiar despues de los pagos de junio:", reg(17), DARK),
-    ("$71,000 - $18,000 (efectivo) - $10,000 (transferencia) = $43,000.00", bold(19), RED),
-    ("Mensualidad: $43,000 / 6 = $7,166.67 por mes (julio a diciembre 2026).", reg(17), DARK),
+    ("$71,000 - $19,000 (efectivo) - $10,000 (transferencia) = $42,000.00", bold(19), RED),
+    ("Mensualidad: $42,000 / 6 = $7,000.00 por mes (julio a diciembre 2026).", reg(17), DARK),
 ], 118)
 
 # ---- 4. Verificacion ----
 section("4. Verificacion")
 box([
-    ("$32,000 + $18,000 + $10,000 + ($7,166.67 x 6) = $103,000.00  OK", bold(19), GREEN),
+    ("$32,000 + $19,000 + $10,000 + ($7,000.00 x 6) = $103,000.00  OK", bold(19), GREEN),
 ], 56)
 
 # ---- Footer ----
