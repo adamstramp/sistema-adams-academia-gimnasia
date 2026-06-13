@@ -1,0 +1,150 @@
+#!/usr/bin/env python3
+from PIL import Image, ImageDraw, ImageFont
+
+# A4 @ 150 DPI
+W, H = 1240, 1754
+MARGIN = 70
+RED = (184, 0, 46)
+DARK = (31, 41, 51)
+GRAY = (82, 96, 109)
+LINE = (215, 215, 215)
+PINK = (251, 227, 233)
+GREEN = (47, 133, 98)
+LIGHTBG = (245, 247, 250)
+WHITE = (255, 255, 255)
+
+F = "/usr/share/fonts/truetype/liberation/"
+def font(name, size):
+    return ImageFont.truetype(F + name, size)
+
+reg   = lambda s: font("LiberationSans-Regular.ttf", s)
+bold  = lambda s: font("LiberationSans-Bold.ttf", s)
+
+img = Image.new("RGB", (W, H), WHITE)
+d = ImageDraw.Draw(img)
+
+def text(x, y, s, fnt, fill=DARK, anchor="la"):
+    d.text((x, y), s, font=fnt, fill=fill, anchor=anchor)
+
+def textw(s, fnt):
+    return d.textlength(s, font=fnt)
+
+y = MARGIN
+
+# ---- Header ----
+text(MARGIN, y, "Academia Adams", bold(40), RED)
+y += 50
+text(MARGIN, y, "Ampliacion de Area de Piso", bold(28), DARK)
+y += 38
+text(MARGIN, y, "Plan de pagos  -  Generado el 13 de junio de 2026", reg(18), GRAY)
+y += 40
+d.line([(MARGIN, y), (W - MARGIN, y)], fill=RED, width=3)
+y += 30
+
+def section(title):
+    global y
+    text(MARGIN, y, title, bold(24), RED)
+    y += 32
+    d.line([(MARGIN, y), (W - MARGIN, y)], fill=RED, width=2)
+    y += 14
+
+def draw_row(cols, widths, aligns, fnts, fills, bg=None, h=44):
+    """cols: list of strings; widths: px; aligns: l/r; fnts; fills(text colors)."""
+    global y
+    x = MARGIN
+    if bg:
+        d.rectangle([(MARGIN, y), (W - MARGIN, y + h)], fill=bg)
+    cy = y + h // 2
+    for c, w, a, fn, fl in zip(cols, widths, aligns, fnts, fills):
+        if a == "l":
+            text(x + 12, cy, c, fn, fl, anchor="lm")
+        else:
+            text(x + w - 12, cy, c, fn, fl, anchor="rm")
+        x += w
+    d.line([(MARGIN, y + h), (W - MARGIN, y + h)], fill=LINE, width=1)
+    y += h
+
+CW = W - 2 * MARGIN  # content width
+
+# ---- 1. Costo total ----
+section("1. Costo total del proyecto")
+w1 = [310, 600, CW - 310 - 600]
+draw_row(["Concepto", "Detalle", "Monto"], w1, ["l","l","r"],
+         [bold(18)]*3, [WHITE]*3, bg=RED, h=42)
+draw_row(["Ampliacion de area de piso",
+          "10 tablas, flejes/tornillos, placas de union,",
+          "$40,000.00"], w1, ["l","l","r"],
+         [reg(17)]*3, [DARK]*3)
+draw_row(["", "200 resortes, flete e instalacion", ""], w1, ["l","l","r"],
+         [reg(17)]*3, [GRAY]*3, h=30)
+draw_row(["Matts de 4 cm", "3 piezas x $21,000 c/u", "$63,000.00"], w1, ["l","l","r"],
+         [reg(17)]*3, [DARK]*3)
+draw_row(["TOTAL DEL PROYECTO", "", "$103,000.00"], w1, ["l","l","r"],
+         [bold(18), reg(17), bold(18)], [RED, DARK, RED], bg=PINK, h=46)
+y += 24
+
+# ---- 2. Saldo pendiente ----
+section("2. Saldo pendiente")
+w2 = [CW - 280, 280]
+draw_row(["Costo total", "$103,000.00"], w2, ["l","r"],
+         [reg(18)]*2, [DARK]*2)
+draw_row(["(-) Transferencia ya realizada", "- $32,000.00"], w2, ["l","r"],
+         [reg(18)]*2, [GREEN]*2)
+draw_row(["= SALDO PENDIENTE", "$71,000.00"], w2, ["l","r"],
+         [bold(19)]*2, [RED]*2, bg=PINK, h=46)
+y += 24
+
+# ---- 3. Esquema de pagos ----
+section("3. Esquema de pagos")
+w3 = [55, 290, 250, 180, CW-55-290-250-180]
+hd = ["#", "Fecha", "Forma de pago", "Monto", "Saldo rest."]
+draw_row(hd, w3, ["l","l","l","r","r"], [bold(16)]*5, [WHITE]*5, bg=RED, h=40)
+rows = [
+ ("-", "Ya pagado",            "Transferencia",   "$32,000.00", "$71,000.00", GREEN),
+ ("1", "Domingo 14 jun 2026",  "Efectivo",        "$18,000.00", "$53,000.00", DARK),
+ ("2", "Lunes 22 jun 2026",    "Transferencia",   "$10,000.00", "$43,000.00", DARK),
+ ("3", "5-10 julio 2026",      "Mensualidad 1/6", "$7,166.67",  "$35,833.33", DARK),
+ ("4", "5-10 agosto 2026",     "Mensualidad 2/6", "$7,166.67",  "$28,666.66", DARK),
+ ("5", "5-10 septiembre 2026", "Mensualidad 3/6", "$7,166.67",  "$21,499.99", DARK),
+ ("6", "5-10 octubre 2026",    "Mensualidad 4/6", "$7,166.67",  "$14,333.32", DARK),
+ ("7", "5-10 noviembre 2026",  "Mensualidad 5/6", "$7,166.67",  "$7,166.65",  DARK),
+ ("8", "5-10 diciembre 2026",  "Mensualidad 6/6", "$7,166.65",  "$0.00",      DARK),
+]
+for n, fecha, forma, monto, saldo, col in rows:
+    draw_row([n, fecha, forma, monto, saldo], w3, ["l","l","l","r","r"],
+             [reg(16)]*5, [col]*5, h=38)
+y += 22
+
+# ---- Box: calculo ----
+def box(lines, h):
+    global y
+    d.rectangle([(MARGIN, y), (W - MARGIN, y + h)], fill=LIGHTBG)
+    d.rectangle([(MARGIN, y), (MARGIN + 6, y + h)], fill=RED)
+    yy = y + 16
+    for s, fnt, fill in lines:
+        text(MARGIN + 22, yy, s, fnt, fill)
+        yy += 30
+    y += h + 22
+
+box([
+    ("Saldo a financiar despues de los pagos de junio:", reg(17), DARK),
+    ("$71,000 - $18,000 (efectivo) - $10,000 (transferencia) = $43,000.00", bold(19), RED),
+    ("Mensualidad: $43,000 / 6 = $7,166.67 por mes (julio a diciembre 2026).", reg(17), DARK),
+], 118)
+
+# ---- 4. Verificacion ----
+section("4. Verificacion")
+box([
+    ("$32,000 + $18,000 + $10,000 + ($7,166.67 x 6) = $103,000.00  OK", bold(19), GREEN),
+], 56)
+
+# ---- Footer ----
+y = H - MARGIN - 40
+d.line([(MARGIN, y), (W - MARGIN, y)], fill=LINE, width=1)
+y += 12
+text(MARGIN, y, "Documento informativo del plan de pagos para la ampliacion del area de piso de la Academia Adams.", reg(13), GRAY)
+y += 20
+text(MARGIN, y, "Los pagos mensuales se realizaran entre el dia 5 y el dia 10 de cada mes. Sin intereses.", reg(13), GRAY)
+
+img.save("/home/user/sistema-adams-academia-gimnasia/Plan_de_pagos_Ampliacion_Adams.pdf", "PDF", resolution=150.0)
+print("PDF generado OK")
